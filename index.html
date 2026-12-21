@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Estre 2027" />
+  <meta name="description" content="Calendario interactivo 2027 de Kévin Estre: WEC Toyota #7, IMSA Porsche Penske #6 y Especiales/Posibles GT3 con Manthey Porsche. Mapas, alertas y actualización automática." />
+
+  <title>Kévin Estre · Calendario 2027</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="pasha-bg" aria-hidden="true"></div>
+
+  <!-- Top Telemetry Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge-official" title="Kévin Estre · Logo Oficial">
+          <img src="./assets/ke-monogram-dark.png" alt="Logo oficial KE Kévin Estre" />
+        </div>
+        <div class="brand-text">
+          <h1>Kévin Estre <span class="year-pill">2027</span></h1>
+          <p class="sync-status" id="syncStatus">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="syncText">Cargando calendario…</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btnSyncNow" title="Buscar cambios ahora" aria-label="Buscar actualizaciones">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnOpenAlerts" title="Alertas y Calendario" aria-label="Configurar alertas">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="badge-count" id="alertCountBadge">0</span>
+        </button>
+        <button class="pill-btn-primary" id="btnOpenMobileGuide">
+          <span>📲 En tu celu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Live Update Diff Banner (hidden unless changes detected) -->
+    <section class="update-banner hidden" id="updateBanner" role="status">
+      <div class="update-banner-content">
+        <div class="update-banner-title">🔄 ¡Calendario actualizado!</div>
+        <ul class="update-diff-list" id="updateDiffList"></ul>
+      </div>
+      <button class="update-dismiss" id="btnDismissUpdate" aria-label="Cerrar aviso">✕</button>
+    </section>
+
+    <!-- Driver Programs Summary Strip -->
+    <section class="programs-strip" aria-label="Programas 2027">
+      <div class="prog-chip prog-wec">
+        <span class="prog-dot"></span>
+        <div>
+          <strong>WEC · Hypercar</strong>
+          <span>Toyota GR010 #7</span>
+        </div>
+      </div>
+      <div class="prog-chip prog-imsa">
+        <span class="prog-dot"></span>
+        <div>
+          <strong>IMSA · GTP</strong>
+          <span>Porsche 963 #6</span>
+        </div>
+      </div>
+      <div class="prog-chip prog-gt3">
+        <span class="prog-dot"></span>
+        <div>
+          <strong>Manthey · GT3</strong>
+          <span>Porsche 911 GT3 R</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hero Next Race Countdown -->
+    <section class="hero-card" id="heroNextRace" aria-label="Próxima carrera">
+      <!-- Populated dynamically by app.js -->
+    </section>
+
+    <!-- Interactive Filter & Search Controls -->
+    <section class="controls-bar" aria-label="Filtros de calendario">
+      <div class="filter-pills" id="filterPills">
+        <button class="filter-pill active" data-filter="all">Todas</button>
+        <button class="filter-pill" data-filter="WEC">WEC #7</button>
+        <button class="filter-pill" data-filter="IMSA">IMSA #6</button>
+        <button class="filter-pill" data-filter="special-gt">Especiales GT3</button>
+        <button class="filter-pill" data-filter="candidate-gt">Posibles Manthey GT</button>
+        <button class="filter-pill" data-filter="alerts">⭐ Mis Alertas</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="search" id="searchInput" placeholder="Buscar carrera, circuito o país…" />
+        </div>
+        <label class="toggle-chip" title="Incluir carreras GT que chocan con IMSA (ej. 24h de Spa)">
+          <input type="checkbox" id="toggleClashes" />
+          <span>Ver choques (Spa 24h)</span>
+        </label>
+      </div>
+
+      <!-- Month Jump Strip -->
+      <div class="month-strip" id="monthStrip">
+        <button class="month-btn active" data-month="all">Todo 2027</button>
+        <button class="month-btn" data-month="0">ENE</button>
+        <button class="month-btn" data-month="1">FEB</button>
+        <button class="month-btn" data-month="2">MAR</button>
+        <button class="month-btn" data-month="3">ABR</button>
+        <button class="month-btn" data-month="4">MAY</button>
+        <button class="month-btn" data-month="5">JUN</button>
+        <button class="month-btn" data-month="6">JUL</button>
+        <button class="month-btn" data-month="7">AGO</button>
+        <button class="month-btn" data-month="8">SEP</button>
+        <button class="month-btn" data-month="9">OCT</button>
+        <button class="month-btn" data-month="10">NOV</button>
+      </div>
+    </section>
+
+    <!-- Results Counter & Timezone Note -->
+    <div class="list-meta">
+      <span id="resultsCount">Cargando carreras…</span>
+      <span class="tz-badge" id="tzBadge">🇦🇷 Horarios en ART (UTC-3)</span>
+    </div>
+
+    <!-- Interactive Race Cards Grid / Timeline -->
+    <section class="race-grid" id="raceGrid" aria-live="polite">
+      <!-- Cards rendered dynamically -->
+    </section>
+
+    <footer class="app-footer">
+      <p>Kévin Estre · Temporada 2027 (WEC · IMSA · Manthey GT3). Horarios estimados en hora Argentina (ART, UTC-3); se actualizan automáticamente al confirmarse los cronogramas oficiales.</p>
+    </footer>
+  </main>
+
+  <!-- Mobile Bottom Quick Action Bar -->
+  <nav class="mobile-bottom-bar" aria-label="Acciones rápidas">
+    <button class="bottom-nav-btn" id="navBtnNext">
+      <span>🏁</span>
+      <small>Próxima</small>
+    </button>
+    <button class="bottom-nav-btn" id="navBtnExportAll">
+      <span>📅</span>
+      <small>Sync .ICS</small>
+    </button>
+    <button class="bottom-nav-btn" id="navBtnAlerts">
+      <span>🔔</span>
+      <small>Alertas</small>
+    </button>
+    <button class="bottom-nav-btn" id="navBtnInstall">
+      <span>📲</span>
+      <small>Instalar</small>
+    </button>
+  </nav>
+
+  <!-- Race Detail & Interactive Circuit Modal -->
+  <div class="modal-backdrop hidden" id="raceModal" role="dialog" aria-modal="true" aria-labelledby="modalRaceTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <button class="modal-close" id="closeRaceModal" aria-label="Cerrar detalle">✕</button>
+      <div id="raceModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Alerts & Live Sync Modal -->
+  <div class="modal-backdrop hidden" id="alertsModal" role="dialog" aria-modal="true" aria-labelledby="alertsModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <button class="modal-close" id="closeAlertsModal" aria-label="Cerrar alertas">✕</button>
+      <div class="modal-body-pad">
+        <h2 id="alertsModalTitle" class="modal-title">🔔 Alertas y Sincronización</h2>
+        <p class="modal-sub">Para que no te pierdas ninguna largada ni clasificación, podés combinar notificaciones de la app con alarmas nativas en tu calendario del celular.</p>
+
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <div>
+              <h3>1. Alarmas en Calendario del Celu (.ICS)</h3>
+              <p>Método más confiable: dispara alarmas reales de iOS/Android aunque la app esté cerrada. Incluye aviso <strong>24h antes</strong> y <strong>30m antes</strong> de cada Clasif y Largada.</p>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-grello" id="btnDownloadAllICS">⬇️ Descargar Todo 2027 (.ics)</button>
+            <button class="btn-secondary" id="btnDownloadFilteredICS">⬇️ Solo filtro actual (.ics)</button>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <div>
+              <h3>2. Notificaciones Push / PWA</h3>
+              <p id="notifPermissionText">Estado: verificando…</p>
+            </div>
+            <button class="btn-secondary btn-sm" id="btnRequestNotif">Activar</button>
+          </div>
+          <div class="alert-toggles">
+            <label class="switch-row">
+              <span>Avisar 24 horas antes</span>
+              <input type="checkbox" id="chkAlert24h" checked />
+            </label>
+            <label class="switch-row">
+              <span>Avisar 1 hora antes de Clasif / Largada</span>
+              <input type="checkbox" id="chkAlert1h" checked />
+            </label>
+            <label class="switch-row">
+              <span>Avisar si hay cambios en el calendario</span>
+              <input type="checkbox" id="chkAlertUpdates" checked />
+            </label>
+          </div>
+          <div class="btn-row" style="margin-top: 10px;">
+            <button class="btn-secondary btn-sm" id="btnTestNotif">🔔 Probar alerta ahora</button>
+            <button class="btn-secondary btn-sm" id="btnAlertAllOfficial">⭐ Seguir todas las oficiales</button>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>3. Fuente de Actualización Automática</h3>
+          <p>Cada vez que abrís la app con internet, busca cambios en el feed de carreras. También podés pegar una URL propia (JSON) si administrás cambios desde GitHub/Netlify.</p>
+          <div class="feed-input-row">
+            <input type="url" id="inputFeedUrl" placeholder="./data/races.json (por defecto)" />
+            <button class="btn-secondary btn-sm" id="btnSaveFeedUrl">Guardar</button>
+          </div>
+          <p class="tiny-note" id="feedMetaInfo"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Install Guide Modal -->
+  <div class="modal-backdrop hidden" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <button class="modal-close" id="closeInstallModal" aria-label="Cerrar guía">✕</button>
+      <div class="modal-body-pad">
+        <h2 id="installModalTitle" class="modal-title">📲 Cómo dejarlo en tu Celu</h2>
+        <p class="modal-sub">Esta app es una <strong>PWA (App Web Progresiva)</strong>: se instala directo en tu pantalla de inicio sin Play Store ni App Store, funciona offline y se actualiza sola cuando hay cambios.</p>
+
+        <div id="nativeInstallBox" class="install-hero-box hidden">
+          <p>¡Tu navegador soporta instalación directa en un toque!</p>
+          <button class="btn-grello" id="btnNativeInstall">📲 Instalar App en el Celu</button>
+        </div>
+
+        <div class="install-steps-grid">
+          <div class="settings-card">
+            <h3>🤖 En Android (Chrome)</h3>
+            <ol class="guide-list">
+              <li>Abrí el link de la app en <strong>Google Chrome</strong>.</li>
+              <li>Tocá los <strong>tres puntitos (⋮)</strong> arriba a la derecha.</li>
+              <li>Elegí <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</li>
+              <li>Listo: te queda el ícono <strong>KE 27</strong> como app nativa y se actualiza sola al abrirla.</li>
+            </ol>
+          </div>
+
+          <div class="settings-card">
+            <h3>🍎 En iPhone (Safari)</h3>
+            <ol class="guide-list">
+              <li>Abrí el link de la app en <strong>Safari</strong> (no dentro de WhatsApp/Instagram).</li>
+              <li>Tocá el botón <strong>Compartir</strong> (el cuadradito con flecha hacia arriba) abajo en el centro.</li>
+              <li>Bajá y tocá <strong>"Agregar a inicio"</strong> (Add to Home Screen).</li>
+              <li>Tocá <strong>Agregar</strong>. Para alertas infalibles, tocá también <em>"Sync .ICS"</em> y agregá las carreras a Apple Calendar.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>⚡ Tip para que NUNCA sea estanco</h3>
+          <p>Al abrir la app desde el ícono de tu celular, el <em>Service Worker</em> consulta automáticamente si hubo cambios de horarios o nuevas carreras GT con Manthey Porsche y te muestra un banner con lo que cambió. Y si importás el archivo <strong>.ICS</strong> a Google Calendar o iCloud, tu celular te avisa solo aunque no abras la app.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
